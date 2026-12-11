@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warung Digital — Warungmu, sekarang bisa online.</title>
+<meta name="description" content="Katalog digital warung: lihat harga dan stok, pesan lewat WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style type="text/tailwindcss">
+@theme {
+  --font-display: "Fredoka", "Trebuchet MS", sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --color-forest: #2f6b4b;
+  --color-leaf: #5f9f78;
+  --color-ivory: #f5f0e4;
+  --color-brick: #bf4f48;
+  --color-beige: #eadfc6;
+  --color-ink: #2b2a26;
+}
+</style>
+<style>
+  body{font-family:var(--font-body);background:#f5f0e4;color:#2b2a26}
+  .f-display{font-family:var(--font-display)}
+  /* Claymorphism: permukaan menggembung, bayangan lembut dua arah + highlight dalam */
+  .clay{background:#fbf8f0;box-shadow:9px 9px 20px rgba(120,100,60,.17),-7px -7px 16px rgba(255,255,255,.95),inset -4px -4px 9px rgba(120,100,60,.07),inset 4px 4px 9px rgba(255,255,255,.9)}
+  .clay-sm{background:#fbf8f0;box-shadow:5px 5px 11px rgba(120,100,60,.16),-4px -4px 9px rgba(255,255,255,.95),inset -2px -2px 5px rgba(120,100,60,.07),inset 2px 2px 5px rgba(255,255,255,.9)}
+  .clay-in{background:#ece4cf;box-shadow:inset 4px 4px 9px rgba(120,100,60,.2),inset -4px -4px 9px rgba(255,255,255,.85)}
+  .clay-g,.clay-r,.clay-wa{color:#fff;transition:transform .12s}
+  .clay-g{background:linear-gradient(145deg,#7bb691,#4a8c63);box-shadow:5px 5px 12px rgba(47,107,75,.32),-4px -4px 9px rgba(255,255,255,.9),inset -3px -3px 6px rgba(0,0,0,.13),inset 3px 3px 6px rgba(255,255,255,.35)}
+  .clay-r{background:linear-gradient(145deg,#d9776f,#b44a43);box-shadow:5px 5px 12px rgba(150,60,55,.3),-4px -4px 9px rgba(255,255,255,.9),inset -3px -3px 6px rgba(0,0,0,.13),inset 3px 3px 6px rgba(255,255,255,.3)}
+  .clay-wa{background:linear-gradient(145deg,#3fcf7b,#1c9e55);box-shadow:5px 5px 12px rgba(28,158,85,.35),-4px -4px 9px rgba(255,255,255,.9),inset -3px -3px 6px rgba(0,0,0,.14),inset 3px 3px 6px rgba(255,255,255,.35)}
+  .clay-toast-ok{background:linear-gradient(145deg,#eff9f2,#d8eee0);box-shadow:10px 10px 22px rgba(47,107,75,.22),-6px -6px 16px rgba(255,255,255,.95),inset -4px -4px 10px rgba(47,107,75,.12),inset 4px 4px 10px rgba(255,255,255,.92)}
+  .clay-toast-err{background:linear-gradient(145deg,#fdf0ee,#f6d7d3);box-shadow:10px 10px 22px rgba(191,79,72,.24),-6px -6px 16px rgba(255,255,255,.95),inset -4px -4px 10px rgba(191,79,72,.14),inset 4px 4px 10px rgba(255,255,255,.92)}
+  .clay-toast-info{background:linear-gradient(145deg,#fdfbf6,#f0e8d4);box-shadow:10px 10px 22px rgba(120,100,60,.2),-6px -6px 16px rgba(255,255,255,.95),inset -4px -4px 10px rgba(120,100,60,.1),inset 4px 4px 10px rgba(255,255,255,.92)}
+  .clay-g:active,.clay-r:active,.clay-wa:active{transform:translateY(2px) scale(.98)}
+  :focus-visible{outline:3px solid #2f6b4b;outline-offset:2px}
+  .no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
+  @media (prefers-reduced-motion:no-preference){.pop{animation:pop .2s ease-out}@keyframes pop{from{transform:translateY(-8px);opacity:0}}}
+  @media print{.no-print{display:none!important}body{background:#fff}.clay{box-shadow:none;border:3px solid #2f6b4b}}
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="no-print sticky top-2 z-30 px-3 pt-2">
+  <div class="clay mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-full px-4 py-2 sm:px-5">
+    <a href="#/" id="brand" class="f-display flex min-w-0 items-center gap-2 text-lg font-bold text-forest sm:text-xl"></a>
+    <nav class="flex items-center gap-1 text-sm font-bold" aria-label="Menu utama">
+      <button data-scroll="catalog" class="hidden rounded-full px-3 py-2 hover:bg-beige sm:block">Katalog</button>
+      <button data-scroll="lokasi" class="hidden rounded-full px-3 py-2 hover:bg-beige sm:block">Lokasi</button>
+      <a href="#/qr" class="rounded-full px-3 py-2 hover:bg-beige" aria-label="QR toko"><i class="fa-solid fa-qrcode sm:me-1.5" aria-hidden="true"></i><span class="hidden sm:inline">QR toko</span></a>
+      <a href="#/admin" class="rounded-full px-3 py-2 hover:bg-beige" aria-label="Admin"><i class="fa-solid fa-gear" aria-hidden="true"></i></a>
+      <button id="openCart" class="clay-g relative ms-1 rounded-full px-4 py-2" aria-label="Buka keranjang">
+        <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+        <span id="cartBadge" class="absolute -end-1 -top-1.5 hidden min-w-5 rounded-full bg-brick px-1 text-center text-xs font-extrabold leading-5 text-white">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="app" class="mx-auto max-w-6xl px-4 pb-32 pt-6 lg:pb-16"></main>
+
+<div id="overlay" class="no-print fixed inset-0 z-40 hidden bg-ink/40"></div>
+<aside id="drawer" aria-label="Keranjang" aria-hidden="true" class="clay no-print fixed inset-y-0 end-0 z-50 flex w-full max-w-md translate-x-full flex-col rounded-s-[2rem] transition-transform motion-reduce:transition-none"></aside>
+
+<button id="cartBar" class="clay-g no-print fixed inset-x-3 bottom-3 z-30 hidden items-center justify-between rounded-full px-5 py-3.5 font-extrabold lg:hidden">
+  <span><i class="fa-solid fa-basket-shopping me-2" aria-hidden="true"></i><span id="barCount">0 barang</span></span><span id="barTotal">Rp0</span>
+</button>
+<a id="fab" target="_blank" rel="noopener" aria-label="Chat WhatsApp toko" class="clay-wa no-print fixed bottom-5 end-4 z-20 grid size-14 place-items-center rounded-full text-3xl lg:bottom-6 lg:end-6"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+<div id="imgModal" aria-hidden="true" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-[2px]">
+  <div role="dialog" aria-modal="true" aria-labelledby="imgModalTitle" class="clay pop w-full max-w-md rounded-[2rem] p-6">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="imgModalTitle" class="f-display text-2xl font-semibold text-forest">Link gambar produk</h2>
+        <p id="imgModalSub" class="truncate text-xs font-bold text-ink/60"></p>
+      </div>
+      <button type="button" id="imgModalClose" class="clay-sm grid size-10 shrink-0 place-items-center rounded-full text-ink/75 hover:text-ink" aria-label="Tutup form link gambar">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <form id="imgLinkForm" novalidate class="mt-4 space-y-4">
+      <div class="clay-sm flex items-center gap-3.5 rounded-3xl p-3">
+        <div id="imgModalPrev" class="size-20 shrink-0 overflow-hidden rounded-2xl"></div>
+        <div class="min-w-0 text-xs">
+          <p class="font-extrabold text-forest">Pratinjau gambar</p>
+          <p class="mt-0.5 text-ink/65">Tempel URL gambar berawalan http:// atau https:// untuk mengganti foto produk.</p>
+        </div>
+      </div>
+      <label class="block text-sm font-bold text-ink" for="imgLinkInput">
+        URL / Link gambar
+        <span class="relative mt-1.5 block">
+          <i class="fa-solid fa-link pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-forest/70" aria-hidden="true"></i>
+          <input id="imgLinkInput" type="url" placeholder="https://contoh.com/gambar-produk.jpg" autocomplete="off" class="clay-in w-full rounded-2xl py-3 ps-10 pe-4 text-sm font-normal text-ink placeholder:text-ink/45">
+        </span>
+      </label>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button type="button" id="imgModalClear" class="rounded-full px-3 py-2 text-xs font-extrabold text-brick hover:underline">Kosongkan link</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="imgModalCancel" class="clay-sm rounded-full px-5 py-2.5 text-sm font-extrabold text-ink/75">Batal</button>
+          <button type="submit" class="clay-g rounded-full px-5 py-2.5 text-sm font-extrabold"><i class="fa-solid fa-check me-1.5" aria-hidden="true"></i>Simpan</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite" class="no-print pointer-events-none fixed inset-x-0 top-20 z-[60] flex justify-center px-4"></div>
+
+<script>
+/* ===== Data (localStorage) ===== */
+const KEY = 'warung-digital:v3';
+const CATS = { 'Sembako':'fa-wheat-awn', 'Makanan':'fa-bowl-food', 'Minuman':'fa-bottle-water', 'Kebutuhan Rumah Tangga':'fa-pump-soap' };
+const TINT = { 'Sembako':'#f3dca8', 'Makanan':'#f6c9b8', 'Minuman':'#bfe1e6', 'Kebutuhan Rumah Tangga':'#d2e5c3' };
+const ICONS = [['sabun mandi','fa-soap'],['beras','fa-bowl-rice'],['gula','fa-cubes-stacked'],['minyak','fa-oil-can'],['telur','fa-egg'],['tepung','fa-wheat-awn'],['garam','fa-salt-shaker'],['mi ','fa-bowl-food'],['biskuit','fa-cookie-bite'],['kerupuk','fa-cookie'],['sarden','fa-fish'],['roti','fa-bread-slice'],['air ','fa-bottle-water'],['teh','fa-mug-hot'],['kopi','fa-mug-hot'],['susu','fa-glass-water'],['sabun','fa-pump-soap'],['deterjen','fa-shirt'],['gas','fa-fire-flame-simple'],['tisu','fa-toilet-paper'],['nyamuk','fa-bug']];
+const P = (name,cat,unit,price,stock,img='') => ({ id:'p'+Math.random().toString(36).slice(2,9), name, cat, unit, price, stock, img });
+const seed = () => ({
+  store: { name:'Warung Madura Barokah', tagline:'Warungmu, sekarang bisa online.', wa:'6281234567890', address:'Jl. Raya Sanur No. 12, Denpasar, Bali',
+           open:'06:00', close:'23:00', h24:false, maps:'', url:'', hero:'', pin:'1234', updated: Date.now() },
+  products: [
+    P('Beras pulen','Sembako','5 kg',68000,12), P('Gula pasir','Sembako','1 kg',18000,20), P('Minyak goreng','Sembako','1 liter',19000,15),
+    P('Telur ayam','Sembako','1 kg',30000,4), P('Tepung terigu','Sembako','1 kg',13000,9), P('Garam dapur','Sembako','500 g',4000,25),
+    P('Mi instan goreng','Makanan','bungkus',3500,60), P('Mi instan soto','Makanan','bungkus',3300,45), P('Biskuit kelapa','Makanan','bungkus',9000,11),
+    P('Kerupuk udang','Makanan','bungkus',8000,0), P('Sarden kaleng','Makanan','155 g',12000,14), P('Roti tawar','Makanan','bungkus',12000,4),
+    P('Air mineral','Minuman','600 ml',4000,48), P('Teh celup','Minuman','isi 25',7000,14), P('Kopi sachet','Minuman','renceng 10',12000,18),
+    P('Susu kental manis','Minuman','kaleng',14000,10), P('Teh botol','Minuman','450 ml',5000,24),
+    P('Sabun cuci piring','Kebutuhan Rumah Tangga','400 ml',9000,16), P('Deterjen bubuk','Kebutuhan Rumah Tangga','800 g',17000,8),
+    P('Gas LPG','Kebutuhan Rumah Tangga','3 kg',22000,3), P('Sabun mandi','Kebutuhan Rumah Tangga','batang',3500,30),
+    P('Tisu gulung','Kebutuhan Rumah Tangga','isi 4',6000,12), P('Obat nyamuk bakar','Kebutuhan Rumah Tangga','dus',8000,0)
+  ]
+});
+let db; try { db = JSON.parse(localStorage.getItem(KEY)); } catch(e) { db = null; }
+if (!db || !Array.isArray(db.products) || !db.store) db = seed();
+const save = () => { db.store.updated = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(db)); return true; } catch(e) { toast('Penyimpanan browser penuh. Pakai foto lebih kecil atau hapus foto lama.', 'error', 'Gagal menyimpan'); return false; } };
+
+/* ===== Helpers ===== */
+const $ = (s, r=document) => r.querySelector(s);
+const rp = n => 'Rp' + Number(n||0).toLocaleString('id-ID');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jam = t => String(t).replace(':','.');
+const waNumber = v => { let d = String(v).replace(/\D/g,''); if (d.startsWith('0')) d = '62' + d.slice(1); return d; };
+const tgl = t => new Date(t).toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+const prodIcon = p => { const n = (p.name+' ').toLowerCase(); const h = ICONS.find(([k]) => n.includes(k)); return h ? h[1] : (CATS[p.cat] || 'fa-box'); };
+const thumb = (p, cls) => `<div class="relative grid shrink-0 place-items-center overflow-hidden ${cls}" style="background:${TINT[p.cat]||'#e5dcc6'}"><i class="fa-solid ${prodIcon(p)}" style="color:rgba(47,107,75,.55)" aria-hidden="true"></i>${p.img ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" class="absolute inset-0 size-full object-cover">` : ''}</div>`;
+let toastT;
+function hideToast(){ clearTimeout(toastT); const t=$('#toast'); if (t) t.innerHTML=''; }
+function toast(msg, type='info', title=''){
+  const t = $('#toast'); if (!t) return;
+  const styles = {
+    success: { cls:'clay-toast-ok text-[#1f5136]', badge:'clay-g', icon:'fa-check', label:title || 'Berhasil', role:'status', live:'polite', close:'bg-white/60 text-[#1f5136] hover:bg-white/90' },
+    error:   { cls:'clay-toast-err text-[#7c2620]', badge:'clay-r', icon:'fa-triangle-exclamation', label:title || 'Gagal', role:'alert', live:'assertive', close:'bg-white/60 text-[#7c2620] hover:bg-white/90' },
+    info:    { cls:'clay-toast-info text-ink', badge:'clay-sm text-forest', icon:'fa-circle-info', label:title || 'Info', role:'status', live:'polite', close:'bg-white/60 text-ink/70 hover:bg-white/90' }
+  };
+  const cfg = styles[type] || styles.info;
+  t.setAttribute('role', cfg.role);
+  t.setAttribute('aria-live', cfg.live);
+  t.innerHTML = `<div class="pop pointer-events-auto flex w-full max-w-md items-center gap-3.5 rounded-[1.75rem] border border-white/80 px-4 py-3 ${cfg.cls}">
+    <span class="${cfg.badge} grid size-10 shrink-0 place-items-center rounded-2xl text-base"><i class="fa-solid ${cfg.icon}" aria-hidden="true"></i></span>
+    <div class="min-w-0 flex-1">
+      <p class="f-display text-sm font-bold leading-tight">${esc(cfg.label)}</p>
+      <p class="mt-0.5 text-xs font-semibold leading-snug opacity-90">${esc(msg)}</p>
+    </div>
+    <button type="button" data-toast-close aria-label="Tutup notifikasi" class="grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold transition ${cfg.close}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>`;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { t.innerHTML = ''; }, type === 'error' ? 4200 : 3200);
+}
+function isValidImgUrl(u){
+  if (!u) return true;
+  if (/^data:image\/[a-z0-9.+-]+;base64,/i.test(u)) return true;
+  try { const parsed = new URL(u); return parsed.protocol === 'http:' || parsed.protocol === 'https:'; } catch(_) { return false; }
+}
+function stockInfo(p){ return p.stock<=0 ? ['Stok habis','text-ink/55'] : p.stock<=5 ? ['Sisa '+p.stock,'text-brick'] : ['Tersedia','text-forest']; }
+function openStatus(){
+  const s = db.store; if (s.h24) return { open:true, text:'Buka 24 jam' };
+  const m = t => { const [h,mi] = String(t).split(':').map(Number); return h*60+(mi||0); };
+  const now = new Date(), cur = now.getHours()*60+now.getMinutes(), a = m(s.open), b = m(s.close);
+  const open = a <= b ? (cur>=a && cur<b) : (cur>=a || cur<b);
+  return open ? { open:true, text:`Buka sekarang, tutup ${jam(s.close)}` } : { open:false, text:`Tutup, buka lagi ${jam(s.open)}` };
+}
+/* Kecilkan foto agar muat di localStorage */
+function imgFromFile(file, maxW){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = () => rej();
+    r.onload = () => { const im = new Image(); im.onerror = () => rej(); im.onload = () => {
+      const w = Math.min(maxW, im.width), h = Math.round(im.height * w / im.width), c = document.createElement('canvas');
+      c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
+      res(c.toDataURL('image/jpeg', .8)); }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+
+/* ===== State ===== */
+let cart = {}; try { cart = JSON.parse(sessionStorage.getItem('wd-cart')) || {}; } catch(e){}
+const saveCart = () => { try { sessionStorage.setItem('wd-cart', JSON.stringify(cart)); } catch(e){} };
+let q = '', cat = 'Semua', unlocked = sessionStorage.getItem('wd-admin') === '1', pending = null, newImg = '';
+const ck = { nama:'', metode:'ambil', alamat:'', catatan:'' };
+const INP = 'clay-in w-full rounded-2xl px-3.5 py-2.5 text-base font-normal';
+
+/* ===== Router ===== */
+const routes = { '/': viewHome, '/qr': viewQR, '/admin': viewAdmin };
+const brandHTML = () => `<i class="fa-solid fa-shop text-brick" aria-hidden="true"></i><span class="truncate">${esc(db.store.name)}</span>`;
+const fabHref = () => `https://wa.me/${waNumber(db.store.wa)}?text=${encodeURIComponent('Halo ' + db.store.name + ', saya mau tanya.')}`;
+function route(){
+  closeImgModal();
+  const path = location.hash.replace('#','') || '/';
+  (routes[path] || viewHome)();
+  document.title = db.store.name + ' — ' + db.store.tagline;
+  $('#brand').innerHTML = brandHTML(); $('#fab').href = fabHref();
+  renderCart();
+  if (pending) { const el = $('#'+pending); pending = null; el && el.scrollIntoView({ behavior:'smooth', block:'start' }); } else window.scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+
+/* ===== Beranda ===== */
+const heroArt = () => `<svg viewBox="0 0 480 360" class="size-full" role="img" aria-label="Ilustrasi etalase warung"><rect width="480" height="360" fill="#eadfc6"/>
+  <rect x="40" y="70" width="400" height="260" rx="22" fill="#fbf8f0"/><path d="M30 40h420l-24 56H54z" fill="#5f9f78"/>
+  <g fill="#fbf8f0"><path d="M96 40h46l-8 56h-46zM204 40h46l-4 56h-46zM312 40h46l4 56h-46z"/></g>
+  <g fill="#d8cdb3"><rect x="64" y="186" width="352" height="8" rx="4"/><rect x="64" y="258" width="352" height="8" rx="4"/></g>
+  <g fill="#d9776f"><rect x="80" y="150" width="34" height="36" rx="10"/><rect x="190" y="158" width="30" height="28" rx="10"/><rect x="320" y="146" width="36" height="40" rx="10"/></g>
+  <g fill="#7bb691"><rect x="124" y="156" width="28" height="30" rx="10"/><rect x="262" y="150" width="34" height="36" rx="10"/><rect x="370" y="160" width="30" height="26" rx="10"/></g>
+  <g fill="#f3dca8"><rect x="84" y="222" width="46" height="36" rx="12"/><rect x="150" y="226" width="40" height="32" rx="12"/><rect x="228" y="218" width="50" height="40" rx="12"/><rect x="300" y="228" width="44" height="30" rx="12"/></g>
+  <rect x="190" y="288" width="100" height="42" rx="14" fill="#bfe1e6"/></svg>`;
+
+function viewHome(){
+  const s = db.store, st = openStatus();
+  const cats = ['Semua', ...new Set([...Object.keys(CATS), ...db.products.map(p=>p.cat)])];
+  $('#app').innerHTML = `
+  <section class="grid gap-6 lg:grid-cols-[1.05fr_1fr] lg:items-stretch">
+    <div class="flex flex-col justify-center py-2 lg:py-8">
+      <p class="clay-sm mb-4 inline-flex w-fit items-center gap-2 rounded-full px-4 py-1.5 text-sm font-bold"><span class="size-2.5 rounded-full ${st.open?'bg-leaf':'bg-brick'}" aria-hidden="true"></span>${esc(st.text)}</p>
+      <h1 class="f-display text-4xl font-bold leading-[1.08] text-forest sm:text-6xl">${esc(s.tagline)}</h1>
+      <p class="mt-4 max-w-lg text-lg text-ink/75">Lihat harga dan stok ${esc(s.name)} dari HP, pilih barangnya, lalu kirim pesanan lewat WhatsApp.</p>
+      <label class="relative mt-6 block"><span class="sr-only">Cari produk</span>
+        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-lg text-forest" aria-hidden="true"></i>
+        <input id="hsearch" type="search" value="${esc(q)}" placeholder="Cari beras, gula, mi instan…" class="clay-in w-full rounded-full py-4 ps-13 pe-5 text-lg"></label>
+    </div>
+    <div class="clay relative min-h-64 overflow-hidden rounded-[2rem] p-3 lg:min-h-96">
+      <div class="relative size-full min-h-60 overflow-hidden rounded-3xl">${s.hero ? `<img src="${s.hero}" alt="Suasana ${esc(s.name)}" class="absolute inset-0 size-full object-cover">` : heroArt()}</div>
+      <div class="clay-sm absolute bottom-6 start-6 rounded-full px-4 py-2 text-sm font-extrabold text-forest"><i class="fa-solid fa-location-dot me-1.5 text-brick" aria-hidden="true"></i>${esc(s.name)}</div>
+    </div>
+  </section>
+
+  <section id="lokasi" class="mt-8 grid scroll-mt-24 gap-4 sm:grid-cols-[1.4fr_1fr_1fr]" aria-label="Lokasi dan jam buka">
+    <div class="clay rounded-3xl p-5"><h2 class="f-display text-xl font-semibold text-forest">Datang ke warung</h2><p class="mt-1.5 text-ink/80">${esc(s.address)}</p>
+      <a href="${esc(s.maps || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.address))}" target="_blank" rel="noopener" class="clay-g mt-3 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold"><i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i>Buka di peta</a></div>
+    <div class="clay rounded-3xl p-5"><h2 class="font-bold text-ink/60">Jam buka</h2><p class="f-display mt-1 text-2xl font-semibold">${s.h24 ? '24 jam' : jam(s.open) + '–' + jam(s.close)}</p><p class="text-sm font-bold ${st.open?'text-forest':'text-brick'}">${st.open?'Sedang buka':'Sedang tutup'}</p></div>
+    <div class="clay rounded-3xl p-5"><h2 class="font-bold text-ink/60">Pesan cepat</h2><p class="mt-1 text-sm text-ink/80">Isi keranjang, kirim lewat WhatsApp, lalu ambil atau minta diantar.</p></div>
+  </section>
+
+  <section id="catalog" class="mt-10 scroll-mt-20" aria-label="Katalog produk">
+    <div class="clay sticky top-[74px] z-20 rounded-3xl p-3">
+      <div class="flex items-center gap-3">
+        <h2 class="f-display ms-2 shrink-0 text-2xl font-semibold text-forest">Katalog</h2>
+        <label class="relative min-w-0 flex-1 sm:max-w-sm"><span class="sr-only">Cari produk</span>
+          <i class="fa-solid fa-magnifying-glass pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-ink/50" aria-hidden="true"></i>
+          <input id="csearch" type="search" value="${esc(q)}" placeholder="Cari produk" class="clay-in w-full rounded-full py-2 ps-10 pe-4"></label>
+      </div>
+      <div id="chips" class="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-1" role="group" aria-label="Kategori"></div>
+    </div>
+    <ul id="grid" class="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"></ul>
+  </section>
+
+  <section class="clay mt-12 rounded-[2rem] p-6 sm:p-8" aria-label="Cara pesan">
+    <h2 class="f-display text-2xl font-semibold text-forest">Tiga langkah, tanpa aplikasi</h2>
+    <ol class="mt-4 grid gap-4 sm:grid-cols-3">
+      <li class="flex gap-3"><span class="clay-g f-display grid size-11 shrink-0 place-items-center rounded-full text-xl font-bold">1</span><div><p class="font-extrabold">Pilih barang</p><p class="text-sm text-ink/70">Cek harga dan stok langsung di katalog.</p></div></li>
+      <li class="flex gap-3"><span class="clay-g f-display grid size-11 shrink-0 place-items-center rounded-full text-xl font-bold">2</span><div><p class="font-extrabold">Kirim lewat WhatsApp</p><p class="text-sm text-ink/70">Daftar belanja dan total tersusun otomatis.</p></div></li>
+      <li class="flex gap-3"><span class="clay-g f-display grid size-11 shrink-0 place-items-center rounded-full text-xl font-bold">3</span><div><p class="font-extrabold">Ambil atau diantar</p><p class="text-sm text-ink/70">Pemilik warung membalas dan menyiapkan pesananmu.</p></div></li>
+    </ol>
+  </section>
+  <footer class="mt-10 flex flex-wrap items-center justify-between gap-2 px-2 text-sm text-ink/70">
+    <p><b class="text-forest">${esc(s.name)}</b> · ${esc(s.address)}</p><p>Harga diperbarui ${tgl(s.updated)}</p></footer>`;
+
+  const sync = v => { q = v; $('#hsearch').value = v; $('#csearch').value = v; renderGrid(); };
+  $('#hsearch').addEventListener('input', e => sync(e.target.value));
+  $('#hsearch').addEventListener('keydown', e => { if (e.key==='Enter') $('#catalog').scrollIntoView({ behavior:'smooth' }); });
+  $('#csearch').addEventListener('input', e => sync(e.target.value));
+  $('#chips').innerHTML = cats.map(c => `<button data-cat="${esc(c)}" class="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold ${c===cat?'clay-g':'clay-sm'}">${c!=='Semua'?`<i class="fa-solid ${CATS[c]||'fa-box'} me-1.5" aria-hidden="true"></i>`:''}${esc(c)}</button>`).join('');
+  renderGrid();
+}
+function renderGrid(){
+  const s = q.trim().toLowerCase();
+  const items = db.products.filter(p => (cat==='Semua' || p.cat===cat) && (!s || (p.name+' '+p.cat).toLowerCase().includes(s)));
+  $('#grid').innerHTML = items.length ? items.map(p => {
+    const [label, cls] = stockInfo(p), n = cart[p.id] || 0, out = p.stock<=0;
+    return `<li class="clay flex flex-col rounded-3xl p-2.5 ${out?'opacity-75':''}">
+      <div class="relative">${thumb(p, 'aspect-square w-full rounded-2xl text-5xl ' + (out?'grayscale':''))}
+        <span class="clay-sm absolute start-2 top-2 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${cls}">${label}</span></div>
+      <div class="flex flex-1 flex-col px-1.5 pb-1 pt-3">
+        <h3 class="text-[15px] font-extrabold leading-snug">${esc(p.name)}</h3><p class="text-xs font-semibold text-ink/60">${esc(p.unit)}</p>
+        <p class="f-display mb-3 mt-2 text-[1.65rem] font-bold leading-none tabular-nums text-brick">${rp(p.price)}</p>
+        <div class="mt-auto">${out ? `<p class="clay-in rounded-full py-2 text-center text-sm font-bold text-ink/55">Belum tersedia</p>` : n===0
+          ? `<button data-add="${p.id}" data-d="1" class="clay-g w-full rounded-full py-2.5 text-sm font-extrabold"><i class="fa-solid fa-plus me-1.5" aria-hidden="true"></i>Tambah</button>`
+          : `<div class="clay-in flex items-center justify-between rounded-full p-1"><button data-add="${p.id}" data-d="-1" class="clay-sm size-9 rounded-full text-forest" aria-label="Kurangi ${esc(p.name)}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button><span class="font-extrabold tabular-nums">${n}</span><button data-add="${p.id}" data-d="1" class="clay-g size-9 rounded-full" aria-label="Tambah ${esc(p.name)}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button></div>`}</div>
+      </div></li>`;
+  }).join('') : `<li class="col-span-full py-12 text-center"><i class="fa-regular fa-face-frown text-4xl text-ink/35" aria-hidden="true"></i><p class="mt-2 font-extrabold">“${esc(q)}” belum ada di katalog</p><p class="text-sm text-ink/70">Coba kata lain, atau tanyakan langsung lewat tombol WhatsApp.</p></li>`;
+}
+
+/* ===== Keranjang & checkout WhatsApp ===== */
+function changeQty(id, d){
+  const p = db.products.find(x => x.id===id); if(!p) return;
+  const cur = cart[id]||0, n = Math.max(0, Math.min(p.stock, cur + d));
+  if (d>0 && n===cur) toast('Stok ' + p.name + ' tinggal ' + p.stock);
+  n ? cart[id]=n : delete cart[id];
+  saveCart(); if ($('#grid')) renderGrid(); renderCart();
+}
+const cartLines = () => Object.entries(cart).map(([id,n]) => ({ p: db.products.find(x=>x.id===id), n })).filter(l => l.p);
+function setDrawer(open){
+  const d = $('#drawer'); d.classList.toggle('translate-x-full', !open); d.setAttribute('aria-hidden', String(!open));
+  $('#overlay').classList.toggle('hidden', !open); document.body.style.overflow = open ? 'hidden' : '';
+  if (open) d.querySelector('button')?.focus();
+}
+function renderCart(){
+  const lines = cartLines(), total = lines.reduce((s,l)=>s+l.p.price*l.n,0), count = lines.reduce((s,l)=>s+l.n,0);
+  const b = $('#cartBadge'); b.textContent = count; b.classList.toggle('hidden', !count);
+  const bar = $('#cartBar'); bar.classList.toggle('hidden', !count); bar.classList.toggle('flex', !!count);
+  $('#barCount').textContent = count + ' barang'; $('#barTotal').textContent = rp(total);
+  $('#fab').classList.toggle('bottom-24', !!count); $('#fab').classList.toggle('bottom-5', !count);
+  $('#drawer').innerHTML = `
+    <div class="flex items-center justify-between p-5"><h2 class="f-display text-2xl font-semibold text-forest">Keranjang</h2>
+      <button id="closeCart" class="clay-sm size-10 rounded-full" aria-label="Tutup keranjang"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    <div class="flex-1 overflow-y-auto px-5 pb-4">
+    ${lines.length ? `<ul class="space-y-3">${lines.map(l=>`<li class="clay-sm flex items-center gap-3 rounded-2xl p-2.5">
+        ${thumb(l.p, 'size-14 rounded-xl text-xl')}
+        <div class="min-w-0 flex-1"><p class="truncate text-sm font-extrabold">${esc(l.p.name)} <span class="font-semibold text-ink/60">${esc(l.p.unit)}</span></p><p class="text-xs font-semibold tabular-nums text-ink/65">${l.n} × ${rp(l.p.price)}</p>
+          <p class="font-extrabold tabular-nums text-brick">${rp(l.p.price*l.n)}</p></div>
+        <div class="flex flex-col gap-1"><button data-add="${l.p.id}" data-d="1" class="clay-g size-8 rounded-full text-xs" aria-label="Tambah ${esc(l.p.name)}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+        <button data-add="${l.p.id}" data-d="-1" class="clay-sm size-8 rounded-full text-xs" aria-label="Kurangi ${esc(l.p.name)}"><i class="fa-solid fa-minus" aria-hidden="true"></i></button></div></li>`).join('')}</ul>
+      <div class="mt-5 grid gap-3 text-sm font-bold">
+        <label>Nama kamu<input id="ck-nama" value="${esc(ck.nama)}" autocomplete="name" class="${INP} mt-1"></label>
+        <label>Ambil atau antar?<select id="ck-metode" class="${INP} mt-1"><option value="ambil" ${ck.metode==='ambil'?'selected':''}>Ambil di warung</option><option value="antar" ${ck.metode==='antar'?'selected':''}>Minta diantar</option></select></label>
+        <label id="ck-alamat-wrap" class="${ck.metode==='antar'?'':'hidden'}">Alamat antar<textarea id="ck-alamat" rows="2" class="${INP} mt-1">${esc(ck.alamat)}</textarea></label>
+        <label>Catatan (opsional)<input id="ck-catatan" value="${esc(ck.catatan)}" class="${INP} mt-1"></label></div>`
+      : `<div class="py-14 text-center"><i class="fa-solid fa-basket-shopping text-5xl text-beige" aria-hidden="true"></i><p class="mt-3 font-extrabold">Keranjang masih kosong</p><p class="text-sm text-ink/70">Tekan Tambah pada produk, lalu kembali ke sini untuk kirim pesanan.</p></div>`}
+    </div>
+    ${lines.length ? `<div class="p-5 pt-2">
+      <p class="mb-3 flex items-baseline justify-between"><span class="font-extrabold">Total</span><span class="f-display text-3xl font-bold tabular-nums text-brick">${rp(total)}</span></p>
+      <button id="checkout" class="clay-wa flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 font-extrabold"><i class="fa-brands fa-whatsapp text-xl" aria-hidden="true"></i>Kirim pesanan lewat WhatsApp</button>
+      <button id="clearCart" class="mt-2 w-full py-2 text-sm font-bold text-ink/65 underline">Kosongkan keranjang</button></div>` : ''}`;
+  const f = (id,k) => { const el = $(id); el && el.addEventListener('input', e => ck[k] = e.target.value); };
+  f('#ck-nama','nama'); f('#ck-alamat','alamat'); f('#ck-catatan','catatan');
+  $('#ck-metode')?.addEventListener('change', e => { ck.metode = e.target.value; $('#ck-alamat-wrap').classList.toggle('hidden', ck.metode!=='antar'); });
+}
+function checkout(){
+  const lines = cartLines(), total = lines.reduce((s,l)=>s+l.p.price*l.n,0);
+  if (!ck.nama.trim()) { toast('Isi nama kamu dulu sebelum mengirim pesanan.', 'error', 'Nama belum diisi'); return $('#ck-nama').focus(); }
+  if (ck.metode==='antar' && !ck.alamat.trim()) { toast('Isi alamat antar dulu agar pesanan bisa dikirim.', 'error', 'Alamat belum diisi'); return $('#ck-alamat').focus(); }
+  const msg = `Halo ${db.store.name}, saya ${ck.nama.trim()} mau pesan:\n` + lines.map(l=>`- ${l.p.name} ${l.p.unit} x${l.n} = ${rp(l.p.price*l.n)}`).join('\n')
+    + `\n\nTotal: ${rp(total)}\n` + (ck.metode==='antar' ? `Diantar ke: ${ck.alamat.trim()}` : 'Ambil di warung') + (ck.catatan.trim() ? `\nCatatan: ${ck.catatan.trim()}` : '') + '\n\nMohon dicek stoknya ya. Terima kasih.';
+  window.open(`https://wa.me/${waNumber(db.store.wa)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+}
+
+/* ===== Modal Form Link Gambar (Tailwind Claymorphism) ===== */
+let imgModalTarget = null, imgModalOnSave = null;
+function updateImgModalPreview(){
+  if (!imgModalTarget) return;
+  $('#imgModalPrev').innerHTML = thumb({ ...imgModalTarget, img: $('#imgLinkInput').value.trim() }, 'size-20 rounded-2xl text-3xl');
+}
+function openImgModal(p, onSave){
+  imgModalTarget = p;
+  imgModalOnSave = onSave;
+  $('#imgModalSub').textContent = p.name;
+  $('#imgLinkInput').value = p.img && !p.img.startsWith('data:') ? p.img : '';
+  updateImgModalPreview();
+  const m = $('#imgModal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+  m.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { const inp = $('#imgLinkInput'); inp.focus(); inp.select(); }, 20);
+}
+function closeImgModal(){
+  const m = $('#imgModal');
+  if (!m || m.classList.contains('hidden')) return;
+  m.classList.add('hidden'); m.classList.remove('flex');
+  m.setAttribute('aria-hidden', 'true');
+  imgModalTarget = null; imgModalOnSave = null;
+  if ($('#drawer')?.getAttribute('aria-hidden') !== 'false') document.body.style.overflow = '';
+}
+$('#imgLinkInput').addEventListener('input', updateImgModalPreview);
+$('#imgModalClose').addEventListener('click', closeImgModal);
+$('#imgModalCancel').addEventListener('click', closeImgModal);
+$('#imgModalClear').addEventListener('click', () => { $('#imgLinkInput').value = ''; updateImgModalPreview(); $('#imgLinkInput').focus(); });
+$('#imgModal').addEventListener('click', e => { if (e.target === $('#imgModal')) closeImgModal(); });
+$('#imgLinkForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!imgModalTarget) return;
+  const u = $('#imgLinkInput').value.trim();
+  if (!isValidImgUrl(u)) {
+    toast('Format link gambar tidak valid. Gunakan awalan http:// atau https://.', 'error', 'Link tidak valid');
+    return $('#imgLinkInput').focus();
+  }
+  const p = imgModalTarget, prevImg = p.img, cb = imgModalOnSave;
+  p.img = u;
+  if (save()) {
+    closeImgModal();
+    cb && cb();
+    toast(u ? `Link gambar "${p.name}" berhasil diperbarui.` : `Gambar "${p.name}" telah dihapus.`, 'success', u ? 'Foto diperbarui' : 'Foto dihapus');
+  } else {
+    p.img = prevImg;
+  }
+});
+
+/* ===== Klik global ===== */
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-toast-close]')) return hideToast();
+  const add = t.closest('[data-add]'); if (add) return changeQty(add.dataset.add, +add.dataset.d);
+  const c = t.closest('[data-cat]'); if (c) { cat = c.dataset.cat; return viewHome(); }
+  const sc = t.closest('[data-scroll]');
+  if (sc) { pending = sc.dataset.scroll; return (location.hash.replace('#','')||'/') === '/' ? route() : (location.hash = '#/'); }
+  if (t.closest('#openCart') || t.closest('#cartBar')) return setDrawer(true);
+  if (t.closest('#closeCart') || t.closest('#overlay')) return setDrawer(false);
+  if (t.closest('#clearCart')) { cart = {}; saveCart(); if ($('#grid')) renderGrid(); renderCart(); return; }
+  if (t.closest('#checkout')) return checkout();
+});
+addEventListener('keydown', e => { if (e.key==='Escape') { closeImgModal(); setDrawer(false); } });
+
+/* ===== QR toko ===== */
+function viewQR(){
+  const url = db.store.url || (location.protocol.startsWith('http') ? location.origin + location.pathname : '');
+  $('#app').innerHTML = `
+  <div class="grid gap-6 md:grid-cols-[1fr_320px] md:items-start">
+    <div class="clay rounded-[2rem] p-6 text-center sm:p-10">
+      <p class="font-extrabold text-brick">${esc(db.store.name)}</p>
+      <h1 class="f-display mt-2 text-4xl font-bold leading-tight text-forest sm:text-5xl">${esc(db.store.tagline)}</h1>
+      <div id="qrBox" class="clay-in mx-auto my-6 grid size-[272px] place-items-center rounded-3xl bg-white p-4"></div>
+      <p class="f-display text-xl font-semibold">Scan untuk lihat harga &amp; pesan lewat WhatsApp</p>
+      <p class="mx-auto mt-2 max-w-sm text-sm text-ink/70">Arahkan kamera HP ke kode ini. Tidak perlu pasang aplikasi.</p>
+      <p class="mt-3 break-all text-xs text-ink/50">${esc(url)}</p>
+    </div>
+    <div class="clay no-print space-y-3 rounded-3xl p-5">
+      <h2 class="f-display text-xl font-semibold text-forest">Pajang di depan warung</h2>
+      <p class="text-sm text-ink/75">Cetak poster ini dan tempel di kaca atau dekat kasir. Pembeli cukup scan untuk melihat harga terbaru.</p>
+      <button id="print" class="clay-g w-full rounded-full px-4 py-3 font-extrabold"><i class="fa-solid fa-print me-2" aria-hidden="true"></i>Cetak poster</button>
+      <button id="dl" class="clay-sm w-full rounded-full px-4 py-3 font-extrabold text-forest"><i class="fa-solid fa-download me-2" aria-hidden="true"></i>Unduh gambar QR</button>
+      ${url ? '' : `<p class="clay-in rounded-2xl p-3 text-sm font-semibold"><i class="fa-solid fa-triangle-exclamation me-1.5 text-brick" aria-hidden="true"></i>Halaman dibuka dari file lokal. Isi alamat website di Admin &gt; Identitas toko agar QR bisa dipindai.</p>`}
+    </div></div>`;
+  if (url && window.QRCode) new QRCode($('#qrBox'), { text: url, width: 232, height: 232, colorDark: '#24523a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  else $('#qrBox').innerHTML = '<i class="fa-solid fa-qrcode text-6xl text-beige" aria-hidden="true"></i>';
+  $('#print').onclick = () => print();
+  $('#dl').onclick = () => { const c = $('#qrBox canvas'); if(!c) return toast('QR belum tersedia'); const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'qr-katalog.png'; a.click(); };
+}
+
+/* ===== Admin dashboard (CRUD produk + gambar) ===== */
+function viewAdmin(){
+  if (!unlocked) {
+    $('#app').innerHTML = `<div class="clay mx-auto mt-6 max-w-sm rounded-[2rem] p-7">
+      <h1 class="f-display text-3xl font-semibold text-forest">Masuk admin</h1>
+      <p class="mt-1 text-sm text-ink/70">Masukkan PIN untuk mengelola produk, harga, stok, dan foto. PIN awal: <b>1234</b>.</p>
+      <label class="mt-4 block text-sm font-bold" for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off" class="${INP} mt-1 text-lg tracking-widest">
+      <p id="pinErr" class="mt-2 hidden text-sm font-bold text-brick">PIN salah. Coba lagi.</p>
+      <button id="login" class="clay-g mt-4 w-full rounded-full px-4 py-3 font-extrabold">Masuk</button></div>`;
+    const go = () => { if ($('#pin').value === String(db.store.pin)) { unlocked = true; sessionStorage.setItem('wd-admin','1'); viewAdmin(); } else $('#pinErr').classList.remove('hidden'); };
+    $('#login').onclick = go; $('#pin').addEventListener('keydown', e => e.key==='Enter' && go()); return;
+  }
+  const s = db.store; newImg = '';
+  const low = db.products.filter(p => p.stock>0 && p.stock<=5).length, out = db.products.filter(p => p.stock<=0).length;
+  $('#app').innerHTML = `
+  <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div><h1 class="f-display text-3xl font-semibold text-forest sm:text-4xl">Dashboard admin</h1><p class="text-sm text-ink/70">Perubahan tersimpan otomatis di browser ini dan langsung tampil di katalog.</p></div>
+    <button id="logout" class="clay-sm rounded-full px-4 py-2 text-sm font-extrabold text-forest"><i class="fa-solid fa-right-from-bracket me-1.5" aria-hidden="true"></i>Keluar</button></div>
+  <div class="mb-7 grid grid-cols-3 gap-3 text-center">
+    <div class="clay rounded-3xl p-3"><p class="f-display text-3xl font-bold text-forest">${db.products.length}</p><p class="text-xs font-bold text-ink/65">Produk</p></div>
+    <div class="clay rounded-3xl p-3"><p class="f-display text-3xl font-bold text-brick">${low}</p><p class="text-xs font-bold text-ink/65">Stok menipis</p></div>
+    <div class="clay rounded-3xl p-3"><p class="f-display text-3xl font-bold text-ink/60">${out}</p><p class="text-xs font-bold text-ink/65">Stok habis</p></div></div>
+
+  <section class="clay mb-7 rounded-[2rem] p-5">
+    <h2 class="f-display text-xl font-semibold text-forest">Tambah produk</h2>
+    <form id="addForm" novalidate>
+      <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-[auto_1.4fr_1fr_.8fr_1fr_.7fr]">
+        <div class="flex items-center gap-3 sm:col-span-2 lg:col-span-1">
+          <div id="n-prev" class="size-16 shrink-0 overflow-hidden rounded-2xl"></div>
+          <div class="flex flex-col gap-1.5">
+            <label class="clay-sm cursor-pointer rounded-full px-3 py-1.5 text-center text-xs font-extrabold text-forest focus-within:outline"><i class="fa-solid fa-camera me-1" aria-hidden="true"></i>Pilih foto<input id="n-file" type="file" accept="image/*" class="sr-only"></label>
+            <div class="relative">
+              <i class="fa-solid fa-link pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-[10px] text-forest/65" aria-hidden="true"></i>
+              <input id="n-img" type="url" placeholder="atau tempel link" aria-label="Link gambar" class="clay-in w-40 rounded-full py-1.5 ps-7 pe-3 text-xs">
+            </div>
+          </div>
+        </div>
+        <label class="text-sm font-bold">Nama produk<input id="n-name" class="${INP} mt-1"></label>
+        <label class="text-sm font-bold">Kategori<select id="n-cat" class="${INP} mt-1">${Object.keys(CATS).map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+        <label class="text-sm font-bold">Satuan<input id="n-unit" placeholder="1 kg" class="${INP} mt-1"></label>
+        <label class="text-sm font-bold">Harga (Rp)<input id="n-price" type="number" min="0" inputmode="numeric" class="${INP} mt-1"></label>
+        <label class="text-sm font-bold">Stok<input id="n-stock" type="number" min="0" inputmode="numeric" class="${INP} mt-1"></label>
+      </div>
+      <button id="add" type="submit" class="clay-g mt-4 rounded-full px-6 py-3 font-extrabold"><i class="fa-solid fa-plus me-2" aria-hidden="true"></i>Tambah produk</button>
+    </form>
+  </section>
+
+  <h2 class="f-display text-2xl font-semibold">Semua produk</h2>
+  <div class="my-3"><label class="sr-only" for="aq">Cari produk</label><input id="aq" type="search" placeholder="Cari produk untuk diubah…" class="clay-in w-full max-w-md rounded-full px-4 py-2.5"></div>
+  <div id="rows" class="space-y-3"></div>
+
+  <section class="clay mt-8 rounded-[2rem] p-5">
+    <h2 class="f-display text-xl font-semibold text-forest">Identitas &amp; lokasi toko</h2>
+    <div class="mt-3 grid gap-3 md:grid-cols-2">
+      <label class="text-sm font-bold">Nama toko<input data-s="name" value="${esc(s.name)}" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Tagline<input data-s="tagline" value="${esc(s.tagline)}" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Nomor WhatsApp<input data-s="wa" value="${esc(s.wa)}" inputmode="tel" placeholder="08123456789" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Alamat<input data-s="address" value="${esc(s.address)}" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Link Google Maps (opsional)<input data-s="maps" value="${esc(s.maps)}" placeholder="https://maps.app.goo.gl/…" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Alamat website untuk QR<input data-s="url" value="${esc(s.url)}" placeholder="https://warungku.example.com" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Jam buka<input data-s="open" type="time" value="${esc(s.open)}" class="${INP} mt-1"></label>
+      <label class="text-sm font-bold">Jam tutup<input data-s="close" type="time" value="${esc(s.close)}" class="${INP} mt-1"></label>
+      <label class="flex items-center gap-2 text-sm font-bold"><input data-s="h24" type="checkbox" ${s.h24?'checked':''} class="size-5 accent-[#2f6b4b]">Buka 24 jam</label>
+      <label class="text-sm font-bold">PIN admin<input data-s="pin" value="${esc(s.pin)}" inputmode="numeric" class="${INP} mt-1"></label>
+      <div class="md:col-span-2"><p class="text-sm font-bold">Foto suasana warung (hero)</p>
+        ${s.hero ? `<img src="${s.hero}" alt="Pratinjau foto hero" class="mt-2 h-32 w-full max-w-md rounded-2xl object-cover">` : '<p class="mt-1 text-sm text-ink/65">Belum ada foto, memakai ilustrasi bawaan.</p>'}
+        <div class="mt-2 flex flex-wrap gap-2"><label class="clay-sm cursor-pointer rounded-full px-4 py-2 text-sm font-extrabold text-forest focus-within:outline"><i class="fa-solid fa-camera me-1.5" aria-hidden="true"></i>${s.hero?'Ganti foto':'Unggah foto'}<input id="heroFile" type="file" accept="image/*" class="sr-only"></label>
+        ${s.hero ? '<button id="heroDel" class="rounded-full px-4 py-2 text-sm font-bold text-brick">Hapus foto</button>' : ''}</div></div>
+    </div>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <button id="export" class="clay-sm rounded-full px-4 py-2 text-sm font-extrabold text-forest"><i class="fa-solid fa-file-export me-1.5" aria-hidden="true"></i>Cadangkan data</button>
+      <button id="reset" class="clay-sm rounded-full px-4 py-2 text-sm font-extrabold text-brick"><i class="fa-solid fa-rotate-left me-1.5" aria-hidden="true"></i>Kembalikan contoh data</button></div>
+  </section>`;
+
+  const prevNew = () => { $('#n-prev').innerHTML = thumb({ name:$('#n-name').value, cat:$('#n-cat').value, img:newImg || $('#n-img').value.trim() }, 'size-16 rounded-2xl text-2xl'); };
+  prevNew();
+  ['#n-name','#n-cat'].forEach(i => $(i).addEventListener('input', prevNew));
+  $('#n-img').addEventListener('input', () => { newImg = ''; prevNew(); });
+  $('#n-file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { newImg = await imgFromFile(f, 480); $('#n-img').value = ''; prevNew(); toast('Foto produk siap digunakan.', 'success', 'Foto dipilih'); } catch(_) { toast('File bukan gambar yang valid.', 'error', 'Gagal membaca foto'); } });
+
+  const draw = () => {
+    const f = ($('#aq').value||'').toLowerCase();
+    $('#rows').innerHTML = db.products.filter(p => !f || (p.name+p.cat).toLowerCase().includes(f)).map(p => `
+      <div class="clay-sm grid grid-cols-2 items-end gap-3 rounded-3xl p-3 md:grid-cols-[auto_1.5fr_1.2fr_.8fr_1fr_.7fr_auto]" data-id="${p.id}">
+        <div class="col-span-2 flex items-center gap-3 md:col-span-1 md:flex-col md:items-start md:gap-1.5">
+          <label class="relative block size-16 cursor-pointer overflow-hidden rounded-2xl focus-within:outline" title="Ganti foto">${thumb(p,'size-16 text-2xl')}<input type="file" accept="image/*" data-file class="sr-only" aria-label="Ganti foto ${esc(p.name)}"><span class="absolute inset-x-0 bottom-0 bg-ink/55 py-0.5 text-center text-[10px] font-bold text-white">Foto</span></label>
+          <span class="flex gap-2 text-xs font-extrabold"><button type="button" data-url class="text-forest underline">Link</button>${p.img ? '<button type="button" data-rmimg class="text-brick underline">Hapus</button>' : ''}</span></div>
+        <label class="col-span-2 text-xs font-bold md:col-span-1">Nama<input data-f="name" value="${esc(p.name)}" class="${INP} mt-1 font-extrabold"></label>
+        <label class="text-xs font-bold">Kategori<select data-f="cat" class="${INP} mt-1">${[...new Set([...Object.keys(CATS), p.cat])].map(c=>`<option ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+        <label class="text-xs font-bold">Satuan<input data-f="unit" value="${esc(p.unit)}" class="${INP} mt-1"></label>
+        <label class="text-xs font-bold">Harga (Rp)<input data-f="price" type="number" min="0" inputmode="numeric" value="${p.price}" class="${INP} mt-1 font-extrabold text-brick"></label>
+        <label class="text-xs font-bold">Stok<input data-f="stock" type="number" min="0" inputmode="numeric" value="${p.stock}" class="${INP} mt-1"></label>
+        <button type="button" data-del class="col-span-2 rounded-full py-2 text-sm font-extrabold text-brick md:col-span-1" aria-label="Hapus ${esc(p.name)}"><i class="fa-solid fa-trash-can me-1.5" aria-hidden="true"></i><span class="md:sr-only">Hapus</span></button>
+      </div>`).join('') || '<p class="py-8 text-center text-ink/70">Produk tidak ditemukan.</p>';
+  };
+  draw();
+  const prod = el => db.products.find(x => x.id === el.closest('[data-id]').dataset.id);
+  $('#aq').addEventListener('input', draw);
+  $('#rows').addEventListener('change', async e => {
+    const row = e.target.closest('[data-id]'); if (!row) return;
+    const p = prod(row);
+    if (e.target.matches('[data-file]')) {
+      const f = e.target.files[0]; if (!f) return;
+      try { p.img = await imgFromFile(f, 480); if (save()) { draw(); toast('Foto tersimpan untuk ' + p.name, 'success', 'Foto diperbarui'); } } catch(_) { toast('File bukan gambar yang valid.', 'error', 'Gagal mengunggah'); }
+      return;
+    }
+    const k = e.target.dataset.f; if (!k) return;
+    p[k] = (k==='price'||k==='stock') ? Math.max(0, Math.round(+e.target.value || 0)) : e.target.value.trim();
+    if (k==='stock' && cart[p.id] > p.stock) { p.stock ? cart[p.id] = p.stock : delete cart[p.id]; saveCart(); renderCart(); }
+    if (save()) toast('Perubahan pada ' + p.name + ' tersimpan.', 'success', 'Tersimpan');
+    if (k==='name' || k==='cat') draw();
+  });
+  $('#rows').addEventListener('click', e => {
+    const row = e.target.closest('[data-id]'); if (!row) return; const p = prod(row);
+    if (e.target.closest('[data-url]')) { openImgModal(p, draw); }
+    else if (e.target.closest('[data-rmimg]')) { p.img = ''; if (save()) { draw(); toast('Foto untuk ' + p.name + ' dihapus.', 'success', 'Foto dihapus'); } }
+    else if (e.target.closest('[data-del]')) {
+      if (!confirm('Hapus ' + p.name + '?')) return;
+      db.products = db.products.filter(x => x.id !== p.id); delete cart[p.id]; saveCart(); save(); renderCart(); viewAdmin(); toast('Produk "' + p.name + '" berhasil dihapus.', 'success', 'Produk dihapus');
+    }
+  });
+  $('#addForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('#n-name').value.trim();
+    const priceRaw = $('#n-price').value.trim();
+    const stockRaw = $('#n-stock').value.trim();
+    const imgUrl = $('#n-img').value.trim();
+    const priceNum = Number(priceRaw);
+    const stockNum = stockRaw === '' ? 0 : Number(stockRaw);
+
+    if (!name && priceRaw === '') {
+      toast('Isi nama produk dan harga terlebih dahulu.', 'error', 'Gagal menambah produk');
+      return $('#n-name').focus();
+    }
+    if (!name) {
+      toast('Nama produk wajib diisi.', 'error', 'Gagal menambah produk');
+      return $('#n-name').focus();
+    }
+    if (priceRaw === '' || Number.isNaN(priceNum) || priceNum < 0) {
+      toast('Harga produk wajib berupa angka valid (minimal Rp0).', 'error', 'Gagal menambah produk');
+      return $('#n-price').focus();
+    }
+    if (Number.isNaN(stockNum) || stockNum < 0) {
+      toast('Stok produk tidak boleh bernilai negatif.', 'error', 'Gagal menambah produk');
+      return $('#n-stock').focus();
+    }
+    if (!newImg && imgUrl && !isValidImgUrl(imgUrl)) {
+      toast('Format link gambar tidak valid. Gunakan awalan http:// atau https://.', 'error', 'Gagal menambah produk');
+      return $('#n-img').focus();
+    }
+
+    const item = P(name, $('#n-cat').value, $('#n-unit').value.trim() || 'pcs', Math.round(priceNum), Math.round(stockNum), newImg || imgUrl);
+    db.products.unshift(item);
+    if (save()) {
+      viewAdmin();
+      toast(`"${name}" berhasil ditambahkan ke katalog.`, 'success', 'Produk ditambahkan');
+    } else {
+      db.products.shift();
+    }
+  });
+  document.querySelectorAll('[data-s]').forEach(i => i.addEventListener('change', () => {
+    const k = i.dataset.s; const v = i.type==='checkbox' ? i.checked : i.value.trim();
+    if (k==='pin' && !/^\d{3,8}$/.test(v)) { i.value = db.store.pin; return toast('PIN harus terdiri dari 3–8 angka.', 'error', 'PIN tidak valid'); }
+    db.store[k] = v; if (save()) toast('Pengaturan toko berhasil diperbarui.', 'success', 'Tersimpan'); $('#brand').innerHTML = brandHTML(); $('#fab').href = fabHref();
+  }));
+  $('#heroFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { db.store.hero = await imgFromFile(f, 1200); if (save()) { viewAdmin(); toast('Foto hero toko berhasil diperbarui.', 'success', 'Foto tersimpan'); } } catch(_) { toast('File bukan gambar yang valid.', 'error', 'Gagal mengunggah'); } };
+  $('#heroDel')?.addEventListener('click', () => { db.store.hero = ''; save(); viewAdmin(); toast('Foto hero dihapus.', 'success', 'Foto dihapus'); });
+  $('#logout').onclick = () => { unlocked = false; sessionStorage.removeItem('wd-admin'); location.hash = '#/'; };
+  $('#export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'})); a.download = 'warung-digital-backup.json'; a.click(); toast('File cadangan data sedang diunduh.', 'success', 'Cadangan dibuat'); };
+  $('#reset').onclick = () => { if (confirm('Semua perubahan dan foto akan diganti contoh data. Lanjutkan?')) { db = seed(); cart = {}; saveCart(); save(); renderCart(); viewAdmin(); toast('Data berhasil dikembalikan ke contoh awal.', 'success', 'Data dikembalikan'); } };
+}
+
+route();
+</script>
+</body>
+</html>
